@@ -95,6 +95,8 @@
     externo: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     menos: '<path d="M5 12h14"/>',
+    rentas: '<path d="M7 3h10v8H7z"/><path d="M5 11h14v3H5z"/><path d="M7 14v7M17 14v7"/>',
+    campanas: '<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/>',
     chat: '<path d="M4 20l1.3-4A8 8 0 1 1 8 19l-4 1z"/>',
     telefono: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
     cobranza: '<path d="M6 6V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M15.5 15h2.5"/>',
@@ -179,7 +181,7 @@
   let pila = [];
   let entradas = 0;
   const limpiar = h => decodeURIComponent(String(h || '').replace(/^#/, ''));
-  function rutaDe(h) { h = limpiar(h) || 'inicio'; const m = h.match(/^(receta|servicio|evento|insumo|cobro|proveedor)-(.+)$/); return m ? { vista: m[1], id: m[2] } : { vista: h, id: null }; }
+  function rutaDe(h) { h = limpiar(h) || 'inicio'; const m = h.match(/^(receta|servicio|evento|insumo|cobro|proveedor|renta|campana)-(.+)$/); return m ? { vista: m[1], id: m[2] } : { vista: h, id: null }; }
   const tope = () => pila.length ? pila[pila.length - 1] : 'inicio';
   const urlDe = () => pila.length ? '#' + tope() : location.pathname + location.search;
   function estadoHist() { return { civizo: true, pila: pila.slice(), entradas }; }
@@ -271,7 +273,7 @@
     const c = capaActual();
     if (!c || !c.classList.contains('capa')) return pintar('reemplazo');
     const ruta = c.dataset.ruta, r = rutaDe(ruta);
-    const vistas = { inventario: vInventario, movimientos: vMovimientos, conteo: vConteo, proveedores: vProveedores, proveedor: vProveedor, comparar: vComparar, cobranza: vCobranza, cobro: vCobro, sitio: vSitio, solicitudes: vSolicitudes, tablero: vTablero, insumos: vInsumos, insumo: vInsumo, precios: vPrecios, recetas: vRecetas, receta: vReceta, servicios: vServicios, servicio: vServicio, eventos: vEventos, evento: vEvento, compras: vCompras, ajustes: vAjustes, usuarios: vUsuarios, buscar: vBuscar };
+    const vistas = { rentas: vRentas, renta: vRenta, campanas: vCampanas, campana: vCampana, inventario: vInventario, movimientos: vMovimientos, conteo: vConteo, proveedores: vProveedores, proveedor: vProveedor, comparar: vComparar, cobranza: vCobranza, cobro: vCobro, sitio: vSitio, solicitudes: vSolicitudes, tablero: vTablero, insumos: vInsumos, insumo: vInsumo, precios: vPrecios, recetas: vRecetas, receta: vReceta, servicios: vServicios, servicio: vServicio, eventos: vEventos, evento: vEvento, compras: vCompras, ajustes: vAjustes, usuarios: vUsuarios, buscar: vBuscar };
     if (!esAdmin()) { delete vistas.ajustes; delete vistas.usuarios; delete vistas.sitio; }
     if (!NUBE) delete vistas.usuarios;
     ctx = { obj: null, recalcular: null, acciones: {} };
@@ -1274,7 +1276,11 @@
     const filasPersonal = e.personal.map((p, i) => '<tr><td>' + celdaTexto('personal', i, 'puesto', p.puesto, 'Puesto', 'dl-puestos') + '</td><td class="w-cant">' + celdaNum('personal', i, 'cantidad', p.cantidad, '1') + '</td><td class="w-cant">' + celdaNum('personal', i, 'horas', p.horas, '8') + '</td><td class="w-dinero">' + celdaNum('personal', i, 'tarifa', p.tarifa, '0.00') + '</td><td class="num" id="p-t-' + i + '">' + dinero(C.num(p.cantidad) * C.num(p.horas) * C.num(p.tarifa)) + '</td><td class="acc"><button class="icono-btn" data-accion="quitar" data-lista="personal" data-i="' + i + '" aria-label="Quitar">✕</button></td></tr>').join('');
     const filasGastos = e.gastos.map((g, i) => '<tr><td>' + celdaTexto('gastos', i, 'concepto', g.concepto, 'Concepto', 'dl-gastos') + '</td><td class="w-dinero">' + celdaNum('gastos', i, 'monto', g.monto, '0.00') + '</td><td class="acc"><button class="icono-btn" data-accion="quitar" data-lista="gastos" data-i="' + i + '" aria-label="Quitar">✕</button></td></tr>').join('');
 
-    ctx.alCambiar = (obj, campo, v) => { if (campo === 'ref') { const [t, r] = String(v).split(':'); obj.tipo = t || 'servicio'; obj.refId = r || ''; return true; } return false; };
+    ctx.alCambiar = (obj, campo, v) => {
+      if (campo === 'ref') { const [t, r] = String(v).split(':'); obj.tipo = t || 'servicio'; obj.refId = r || ''; return true; }
+      if (campo === 'itemId') { obj.itemId = v; const it = db.rentas.find(x => x.id === v); if (it) { obj.precio = C.num(it.precio); if (!C.num(obj.cantidad)) obj.cantidad = 1; } return true; }
+      return false;
+    };
     ctx.recalcular = () => {
       const q2 = C.cotizarEvento(e, IX);
       q2.lineas.forEach((l, i) => { if ($('m-u-' + i)) { $('m-u-' + i).textContent = dinero(l.unitario); $('m-t-' + i).textContent = dinero(l.total); } });
@@ -1283,11 +1289,22 @@
       if ($('t-menu')) $('t-menu').textContent = dinero(q2.alimentos);
       if ($('t-pers')) $('t-pers').textContent = dinero(q2.personal);
       if ($('t-gast')) $('t-gast').textContent = dinero(q2.gastos);
+      const ocR = ocupacion(e.fecha, e.id);
+      (e.rentas || []).forEach((x, i) => {
+        const celda = $('r-t-' + i); if (!celda) return;
+        celda.textContent = dinero(C.num(x.cantidad) * C.num(x.precio));
+        const it = db.rentas.find(r => r.id === x.itemId); if (!it) return;
+        const libre = C.num(it.cantidad) - (ocR.get(it.id) || 0), falta = C.num(x.cantidad) > libre, tr = celda.closest('tr');
+        tr.classList.toggle('fila-error', falta);
+        const nota = tr.querySelector('td:first-child span'); if (nota && e.fecha) { nota.className = falta ? 'err-txt' : 'tenue'; nota.textContent = 'Libres ese día: ' + n0(Math.max(libre, 0)) + ' de ' + n0(it.cantidad) + (falta ? ' · no alcanza' : ''); }
+      });
+      if ($('t-rentas')) $('t-rentas').textContent = dinero(q2.rentas);
       $('resumenEvento').innerHTML = resumenEvento(e, q2);
       actualizarTitulo(e.nombre || 'Nuevo evento');
     };
     ctx.acciones = {
       agregarLinea: () => { e.lineas.push({ tipo: 'servicio', refId: '', cantidad: '' }); guardar(); render(); },
+      agregarRenta: () => { e.rentas = e.rentas || []; e.rentas.push({ itemId: '', cantidad: 1, precio: '' }); guardar(); render(); },
       agregarPersonal: () => { e.personal.push({ puesto: '', cantidad: 1, horas: 8, tarifa: '' }); guardar(); render(); },
       agregarGasto: () => { e.gastos.push({ concepto: '', monto: '' }); guardar(); render(); },
       quitar: d => { e[d.lista].splice(+d.i, 1); guardar(); render(); },
@@ -1326,6 +1343,7 @@
       + '<section class="panel"><div class="panel-cab"><div><h2>Menú</h2><p>Deja la cantidad vacía para usar el número de personas del evento.</p></div></div>'
       + (e.lineas.length ? '<div class="tabla-env"><table class="editable"><thead><tr><th>Servicio o receta</th><th>Cantidad</th><th class="num">Costo unitario</th><th class="num">Costo</th><th></th></tr></thead><tbody>' + filasMenu + '</tbody><tfoot><tr><td colspan="3">Alimentos y bebidas</td><td class="num" id="t-menu">' + dinero(q.alimentos) + '</td><td></td></tr></tfoot></table></div>' : '<div class="vacio"><p>Agrega los servicios del catálogo (coffee break, comida, banquete) o recetas sueltas.</p></div>')
       + '<div class="acciones"><button class="btn" data-accion="agregarLinea">' + ico('mas') + 'Agregar servicio o receta</button></div></section>'
+      + panelRentasEvento(e)
       + '<section class="panel"><div class="panel-cab"><div><h2>Personal</h2><p>Meseros, cocineros, capitanes… por horas.</p></div></div>'
       + (e.personal.length ? '<div class="tabla-env"><table class="editable"><thead><tr><th>Puesto</th><th>Personas</th><th>Horas</th><th>Tarifa / hora</th><th class="num">Costo</th><th></th></tr></thead><tbody>' + filasPersonal + '</tbody><tfoot><tr><td colspan="4">Personal</td><td class="num" id="t-pers">' + dinero(q.personal) + '</td><td></td></tr></tfoot></table></div>' : '')
       + '<div class="acciones"><button class="btn" data-accion="agregarPersonal">' + ico('mas') + 'Agregar personal</button></div>'
@@ -1348,6 +1366,7 @@
       + '<div class="resumen"><div class="fila sub"><span>Alimentos y bebidas</span><span>' + dinero(q.alimentos) + '</span></div><div class="fila sub"><span>Personal</span><span>' + dinero(q.personal) + '</span></div><div class="fila sub"><span>Logística</span><span>' + dinero(q.gastos) + '</span></div><div class="fila sub"><span>Indirectos (' + pct(e.indirectos) + ')</span><span>' + dinero(q.indirectos) + '</span></div>'
       + '<div class="fila"><span><b>Costo interno</b></span><span><b>' + dinero(q.costoTotal) + '</b></span></div>'
       + (q.descuento > 0 ? '<div class="fila sub"><span>Precio antes de descuento</span><span>' + dinero(q.precioBruto) + '</span></div><div class="fila sub"><span>Descuento (' + pct(e.descuento) + ')</span><span>−' + dinero(q.descuento) + '</span></div>' : '')
+      + (q.rentas ? '<div class="fila sub"><span>Rentas (sin margen)</span><span>' + dinero(q.rentas) + '</span></div>' : '')
       + '<div class="fila"><span>Subtotal</span><span>' + dinero(q.subtotal) + '</span></div><div class="fila sub"><span>IVA (' + pct(e.iva) + ')</span><span>' + dinero(q.iva) + '</span></div>'
       + '<div class="fila total"><span>Total</span><span>' + dinero(q.total) + '</span></div></div>'
       + ((e.pagos || []).length ? (() => { const k = C.estadoCobranza(e, q.total, hoyISO(), db.parametros); return '<div class="resumen"><div class="fila"><span>Cobrado</span><span>' + dinero(k.pagado) + ' · saldo ' + dinero(Math.max(k.saldo, 0)) + '</span></div></div>'; })() : '')
@@ -1407,6 +1426,8 @@
     const iconos = [
       ico2('eventos', 'eventos', 'Eventos', abiertos.length || '', ' destacado'),
       ico2('solicitudes', 'bandeja', 'Solicitudes', (db.solicitudes || []).filter(x => x.estatus === 'nueva').length || ''),
+      ico2('campanas', 'campanas', 'Campañas', db.campanas.filter(c => c.estado === 'activa').length || ''),
+      ico2('rentas', 'rentas', 'Rentas'),
       ico2('cobranza', 'cobranza', 'Cobranza', db.eventos.filter(e => enCobranza(e) && e.estatus !== 'cancelada' && cobDe(e).estado === 'vencido').length || ''),
       ico2('servicios', 'servicios', 'Servicios'),
       ico2('recetas', 'recetas', 'Recetas', conError || ''),
@@ -1626,7 +1647,7 @@
   }
 
   /* ---------------------------------------------------------- Solo lectura */
-  const ACC_LECTURA = new Set(['filtroInv', 'irConteo', 'irMovs', 'filtroMov', 'conteoTodos', 'irComparar', 'soloComp', 'pedidosProveedor', 'filtroCobranza', 'recibo', 'estadoCuenta', 'verEvento', 'filtroSol', 'modoPrecios', 'buscar', 'cuenta', 'ficha', 'ordenProduccion', 'compras', 'escalaAtajo', 'simAtajo', 'cotizacion', 'costoInterno', 'produccion', 'filtrarLinea', 'verLinea', 'escalaRapida', 'abrirEscalador', 'irBusca', 'imprimirCompras', 'csvCompras', 'alternarEvento', 'exportarCSV', 'editarInsumo']);
+  const ACC_LECTURA = new Set(['copiarTexto', 'copiarLiga', 'bajarImagen', 'filtroRenta', 'filtroInv', 'irConteo', 'irMovs', 'filtroMov', 'conteoTodos', 'irComparar', 'soloComp', 'pedidosProveedor', 'filtroCobranza', 'recibo', 'estadoCuenta', 'verEvento', 'filtroSol', 'modoPrecios', 'buscar', 'cuenta', 'ficha', 'ordenProduccion', 'compras', 'escalaAtajo', 'simAtajo', 'cotizacion', 'costoInterno', 'produccion', 'filtrarLinea', 'verLinea', 'escalaRapida', 'abrirEscalador', 'irBusca', 'imprimirCompras', 'csvCompras', 'alternarEvento', 'exportarCSV', 'editarInsumo']);
   const ENTRADAS_LIBRES = /^(fq|fcat|ftipo|fest|escValor|escModo|simPersonas|rapidaReceta|rapidaPorc|buscaGlobal|cDesde|cHasta|cInv|fqi|fci|fqv|fcc|fqp)$/;
   function aplicarSoloLectura() {
     capaActual().querySelectorAll('input, select, textarea').forEach(el => { if (!ENTRADAS_LIBRES.test(el.id) && !el.hasAttribute('data-libre')) el.disabled = true; });
@@ -1697,7 +1718,7 @@
     const loc = datosLocalesGuardados();
     if (!loc) return aviso('No hay información guardada en este equipo', true);
     let n = 0;
-    ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos'].forEach(k => { const ids = new Set(db[k].map(x => x.id)); loc[k].forEach(x => { if (!ids.has(x.id)) { db[k].push(x); n++; } }); });
+    ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos', 'rentas', 'campanas'].forEach(k => { const ids = new Set(db[k].map(x => x.id)); loc[k].forEach(x => { if (!ids.has(x.id)) { db[k].push(x); n++; } }); });
     if (!db.insumos.length && !n) return aviso('No hay nada nuevo que subir');
     if (loc.empresa && !db.empresa.telefono && !db.empresa.correo) Object.assign(db.empresa, loc.empresa);
     cambioEstructura(); render();
@@ -1712,7 +1733,7 @@
         + (cuantos ? '<div class="nota acento">Este navegador tiene <b>' + cuantos + ' elementos</b> capturados en modo local. Puedes subirlos a la nube ahora.</div>' : '<p>La nube está vacía. Puedes empezar a capturar o cargar los datos de ejemplo.</p>'),
       botones: cuantos
         ? [{ texto: 'Después', clase: 'fantasma' }, { texto: 'Subir lo de este equipo', clase: 'primario', accion: () => subirDatosLocales() }]
-        : [{ texto: 'Empezar vacío', clase: 'fantasma' }, { texto: 'Cargar datos de ejemplo', clase: 'primario', accion: () => { const ej = D.ejemplo(); ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos'].forEach(k => { db[k] = db[k].concat(ej[k]); }); cambioEstructura(); render(); } }]
+        : [{ texto: 'Empezar vacío', clase: 'fantasma' }, { texto: 'Cargar datos de ejemplo', clase: 'primario', accion: () => { const ej = D.ejemplo(); ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos', 'rentas', 'campanas'].forEach(k => { db[k] = db[k].concat(ej[k]); }); cambioEstructura(); render(); } }]
     });
   }
   let pendienteRemoto = false, sondeando = false, tSondeo = null;
@@ -1753,6 +1774,314 @@
     });
     if (!N.sesion()) return pantallaAcceso();
     entrarConSesion();
+  }
+
+  /* ================================================================ RENTAS
+     Catálogo de mobiliario, equipo y espacios. Se agregan a los eventos
+     (evento.rentas) a su precio, sin margen; la disponibilidad se calcula con
+     lo apartado por otros eventos del mismo día. */
+  const TIPOS_RENTA = ['Mobiliario', 'Equipo', 'Espacio'];
+  const ocupacion = (fecha, excluirId) => C.ocupacionRentas(db.eventos, fecha, excluirId);
+  const filtroRen = { fecha: '', tipo: '' };
+  function nuevaRenta() {
+    const r = { id: 'rnt-' + D.uid(), nombre: '', tipo: 'Mobiliario', unidad: 'pza', cantidad: 1, precio: '', deposito: '', capacidad: '', descripcion: '', creado: D.ahora(), actualizado: D.ahora() };
+    db.rentas.push(r); cambioEstructura(); abrir('renta-' + r.id);
+    setTimeout(() => { const n = $('f-nombre'); if (n) n.focus(); }, 60);
+  }
+  function reservasDe(itemId, desde) {
+    return db.eventos.filter(e => e.estatus !== 'cancelada' && e.fecha && e.fecha >= desde && (e.rentas || []).some(r => r.itemId === itemId))
+      .sort((a, b) => a.fecha.localeCompare(b.fecha)).map(e => ({ e, cant: e.rentas.filter(r => r.itemId === itemId).reduce((s, r) => s + C.num(r.cantidad), 0) }));
+  }
+  const depositoDe = e => (e.rentas || []).reduce((s, x) => { const it = db.rentas.find(r => r.id === x.itemId); return s + (it ? C.num(it.deposito) * (it.tipo === 'Espacio' ? 1 : C.num(x.cantidad)) : 0); }, 0);
+  function vRentas() {
+    if (!filtroRen.fecha) filtroRen.fecha = hoyISO();
+    const oc = ocupacion(filtroRen.fecha);
+    const lista = db.rentas.filter(r => !filtroRen.tipo || r.tipo === filtroRen.tipo).sort((a, b) => TIPOS_RENTA.indexOf(a.tipo) - TIPOS_RENTA.indexOf(b.tipo) || sortNombre(a, b));
+    const filas = lista.map(r => {
+      const usado = oc.get(r.id) || 0, libre = C.num(r.cantidad) - usado, prox = reservasDe(r.id, hoyISO());
+      return '<tr class="clic" tabindex="0" data-ir="#renta-' + r.id + '"><td><b>' + esc(r.nombre || 'Sin nombre') + '</b><br><span class="tenue">' + esc(r.tipo) + (r.capacidad ? ' · ' + n0(r.capacidad) + ' personas' : '') + '</span></td>'
+        + '<td class="num">' + dinero(r.precio) + '<br><span class="tenue">por ' + esc(r.unidad || 'pza') + '</span></td>'
+        + '<td class="num">' + n0(r.cantidad) + '</td><td class="num"><b>' + n0(Math.max(libre, 0)) + '</b>' + (usado ? '<br><span class="tenue">' + n0(usado) + ' apartados</span>' : '') + '</td>'
+        + '<td>' + (libre < 0 ? '<span class="pill error">Sobrevendido</span>' : libre === 0 ? '<span class="pill alerta">Sin disponibilidad</span>' : '<span class="pill ok">Disponible</span>') + '</td>'
+        + '<td class="tenue">' + (prox.length ? fechaCorta(prox[0].e.fecha) + (prox.length > 1 ? ' y ' + (prox.length - 1) + ' más' : '') : '—') + '</td></tr>';
+    }).join('');
+    ctx.acciones = {
+      nuevaRenta: () => nuevaRenta(),
+      filtroRenta: d => { filtroRen.tipo = d.tipo; render(); },
+      cotizarRenta: () => nuevoEvento({ nombre: 'Renta', personas: 0, lineas: [], personal: [], gastos: [], fecha: filtroRen.fecha, rentas: [] })
+    };
+    ctx.alPintar = () => $('frFecha').addEventListener('change', ev => { filtroRen.fecha = ev.target.value; render(); });
+    return '<div class="cabecera"><div><span class="ceja">Ventas</span><h1>Rentas</h1></div><div class="acciones"><button class="btn primario" data-accion="cotizarRenta">' + ico('mas') + 'Cotizar renta</button><button class="btn" data-accion="nuevaRenta">' + ico('mas') + 'Agregar artículo</button></div></div>'
+      + '<div class="filtros"><label class="campo" style="flex:0 1 220px"><span>Disponibilidad para el</span><input type="date" id="frFecha" value="' + esc(filtroRen.fecha) + '" data-libre></label></div>'
+      + '<div class="pestanas">' + [['', 'Todo']].concat(TIPOS_RENTA.map(t => [t, t])).map(f => '<button class="' + (filtroRen.tipo === f[0] ? 'activa' : '') + '" data-accion="filtroRenta" data-tipo="' + f[0] + '">' + f[1] + '</button>').join('') + '</div>'
+      + (filas ? '<section class="panel"><div class="tabla-env"><table><thead><tr><th>Artículo</th><th class="num">Precio</th><th class="num">Total</th><th class="num">Libres ese día</th><th>Estado</th><th>Próxima reserva</th></tr></thead><tbody>' + filas + '</tbody></table></div><p class="tenue">Se cuenta como apartado todo evento de ese día que no esté cancelado.</p></section>'
+        : '<div class="vacio"><h3>Aún no hay artículos de renta</h3><p>Da de alta tu mobiliario, equipo y salón con su precio y la cantidad que tienes.</p><button class="btn primario" data-accion="nuevaRenta">' + ico('mas') + 'Agregar artículo</button></div>');
+  }
+  function vRenta(id) {
+    const r = db.rentas.find(x => x.id === id);
+    if (!r) return noEncontrado('El artículo');
+    ctx.obj = r;
+    const prox = reservasDe(r.id, hoyISO());
+    ctx.recalcular = () => actualizarTitulo(r.nombre || 'Artículo de renta');
+    ctx.acciones = {
+      eliminar: () => {
+        if (db.eventos.some(e => (e.rentas || []).some(x => x.itemId === r.id))) return abrirModal({ titulo: 'No se puede eliminar', compacto: true, cuerpo: '<p>Este artículo está en uno o más eventos. Quítalo de ellos primero.</p>', botones: [{ texto: 'Entendido', clase: 'primario' }] });
+        confirmar('Eliminar artículo', '¿Eliminar <b>' + esc(r.nombre || 'este artículo') + '</b> del catálogo de renta?', 'Eliminar', () => { db.rentas = db.rentas.filter(x => x.id !== r.id); cambioEstructura(); atras(); aviso('Artículo eliminado'); });
+      }
+    };
+    return '<div class="cabecera"><div><span class="ceja">Renta · ' + esc(r.tipo) + '</span><h1>' + esc(r.nombre || 'Nuevo artículo') + '</h1></div><div class="acciones"><button class="btn peligro" data-accion="eliminar">' + ico('borrar') + 'Eliminar</button></div></div>'
+      + '<div class="rejilla r-lateral"><section class="panel"><h2>Datos</h2><div class="campos">'
+      + campoTexto('Nombre', 'nombre', r.nombre, { ancho: true, ph: 'Ej. Silla Tiffany, Carpa 6×6, Salón principal' })
+      + campoSelect('Tipo', 'tipo', r.tipo, TIPOS_RENTA)
+      + campoTexto('Se renta por', 'unidad', r.unidad, { ph: 'pza, juego, evento, día', lista: 'dl-unidad-renta' })
+      + campoTexto('Precio de renta', 'precio', r.precio, { num: true, suf: 'MXN' })
+      + campoTexto('Cantidad que tienes', 'cantidad', r.cantidad, { num: true })
+      + campoTexto('Depósito en garantía', 'deposito', r.deposito, { num: true, suf: 'MXN' })
+      + campoTexto('Capacidad', 'capacidad', r.capacidad, { num: true, suf: 'personas', ayuda: 'Para salones y espacios' })
+      + campoTexto('Descripción', 'descripcion', r.descripcion, { area: true, ancho: true, filas: 3, ph: 'Medidas, color, qué incluye…' })
+      + '</div><datalist id="dl-unidad-renta"><option value="pza"><option value="juego"><option value="evento"><option value="día"><option value="hora"></datalist></section>'
+      + '<aside class="pegajoso"><section class="panel"><h2>Próximas reservas</h2>' + (prox.length ? '<div class="resumen">' + prox.slice(0, 12).map(x => '<div class="fila"><span><a href="#evento-' + x.e.id + '">' + esc(x.e.nombre || x.e.folio) + '</a><br><span class="tenue">' + fechaCorta(x.e.fecha) + ' · ' + pillEstatus(x.e.estatus) + '</span></span><span>' + n0(x.cant) + ' de ' + n0(r.cantidad) + '</span></div>').join('') + '</div>' : '<p class="tenue">Sin reservas próximas.</p>') + '</section></aside></div>';
+  }
+  /** Panel de rentas dentro de cada evento. */
+  function panelRentasEvento(e) {
+    e.rentas = e.rentas || [];
+    const oc = ocupacion(e.fecha, e.id);
+    const opciones = sel => '<option value="">Elige un artículo…</option>' + TIPOS_RENTA.map(t => { const its = db.rentas.filter(r => r.tipo === t).sort(sortNombre); return its.length ? '<optgroup label="' + t + '">' + its.map(r => '<option value="' + r.id + '"' + (r.id === sel ? ' selected' : '') + '>' + esc(r.nombre) + '</option>').join('') + '</optgroup>' : ''; }).join('');
+    const filas = e.rentas.map((x, i) => {
+      const it = db.rentas.find(r => r.id === x.itemId);
+      const libre = it ? C.num(it.cantidad) - (oc.get(it.id) || 0) : 0, falta = it && C.num(x.cantidad) > libre;
+      return '<tr class="' + (falta ? 'fila-error' : '') + '"><td><select data-lista="rentas" data-i="' + i + '" data-campo="itemId" data-rerender aria-label="Artículo">' + opciones(x.itemId) + '</select>' + (it ? '<span class="' + (falta ? 'err-txt' : 'tenue') + '">' + (e.fecha ? 'Libres ese día: ' + n0(Math.max(libre, 0)) + ' de ' + n0(it.cantidad) + (falta ? ' · no alcanza' : '') : 'Pon la fecha del evento para ver disponibilidad') + '</span>' : '') + '</td>'
+        + '<td class="w-cant">' + celdaNum('rentas', i, 'cantidad', x.cantidad, '1') + '</td><td class="w-dinero">' + celdaNum('rentas', i, 'precio', x.precio, '0.00') + '</td>'
+        + '<td class="num" id="r-t-' + i + '">' + dinero(C.num(x.cantidad) * C.num(x.precio)) + '</td><td class="acc"><button class="icono-btn" data-accion="quitar" data-lista="rentas" data-i="' + i + '" aria-label="Quitar">✕</button></td></tr>';
+    }).join('');
+    const total = e.rentas.reduce((s, x) => s + C.num(x.cantidad) * C.num(x.precio), 0);
+    const deposito = depositoDe(e);
+    return '<section class="panel"><div class="panel-cab"><div><h2>Renta de mobiliario y espacio</h2><p>Se cobra a su precio, sin margen ni descuento.</p></div></div>'
+      + (filas ? '<div class="tabla-env"><table class="editable"><thead><tr><th>Artículo</th><th>Cantidad</th><th>Precio</th><th class="num">Importe</th><th></th></tr></thead><tbody>' + filas + '</tbody><tfoot><tr><td colspan="3">Rentas' + (deposito ? ' · depósito en garantía ' + dinero(deposito) : '') + '</td><td class="num" id="t-rentas">' + dinero(total) + '</td><td></td></tr></tfoot></table></div>' : '')
+      + '<div class="acciones"><button class="btn" data-accion="agregarRenta">' + ico('mas') + 'Agregar renta</button>' + (db.rentas.length ? '' : '<a class="btn fantasma" href="#rentas">Crear catálogo de renta</a>') + '</div></section>';
+  }
+
+  /* ================================================================ CAMPAÑAS
+     Cada campaña tiene oferta, vigencia, canales e inversión. Al publicarla se
+     copia a campanas_publicas/{slug} y su página queda en promo.html?c=slug
+     dentro del mismo sitio. Las ligas por canal (&m=instagram…) marcan de
+     dónde llega cada solicitud; con eso se miden resultados y retorno. */
+  const OBJETIVOS = [['eventos', 'Vender eventos', 'eventos'], ['servicio', 'Promocionar un servicio', 'servicios'], ['mobiliario', 'Renta de mobiliario y equipo', 'rentas'], ['salon', 'Renta del salón', 'web']];
+  const CANALES = [['whatsapp', 'WhatsApp'], ['instagram', 'Instagram'], ['facebook', 'Facebook']];
+  const EST_CAMP = { borrador: ['Borrador', ''], activa: ['Activa', 'ok'], pausada: ['Pausada', 'alerta'], terminada: ['Terminada', ''] };
+  const CLAVE_CAMP_LOCAL = 'civizo.campanas.v1';
+  const raizSitio = () => location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  const ligaPromo = (c, canal) => raizSitio() + 'promo.html?c=' + encodeURIComponent(c.slug || '') + (canal ? '&m=' + canal : '');
+  const dineroCorto = n => { const v = C.num(n); return Number.isInteger(Math.round(v * 100) / 100) ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(v) : dinero(v); };
+  const nombreObjetivo = id => (OBJETIVOS.find(o => o[0] === id) || ['', 'Campaña'])[1];
+  const pillCamp = c => { const x = EST_CAMP[c.estado] || EST_CAMP.borrador; return '<span class="pill ' + x[1] + '">' + x[0] + '</span>' + (c.publicada ? ' <span class="pill info">Publicada</span>' : ''); };
+  function metricasCampana(c) {
+    const sols = (db.solicitudes || []).filter(s => c.slug && s.campana === c.slug);
+    const evs = db.eventos.filter(e => e.campanaId === c.id);
+    const cerrados = evs.filter(e => ['aprobada', 'realizado'].includes(e.estatus));
+    const ventas = cerrados.reduce((s, e) => s + C.cotizarEvento(e, IX).subtotal, 0);
+    const porCanal = {};
+    sols.forEach(s => { const k = s.canal || 'directo'; porCanal[k] = (porCanal[k] || 0) + 1; });
+    const inv = C.num(c.inversion);
+    return { sols: sols.length, eventos: evs.length, cerrados: cerrados.length, ventas, porCanal, inversion: inv, costoSol: sols.length && inv ? inv / sols.length : 0, retorno: inv ? ventas / inv : 0, conversion: sols.length ? cerrados.length / sols.length * 100 : 0 };
+  }
+  function incluyeCampana(c) {
+    const r = [];
+    if (c.servicioId) { const s = IX.servicios.get(c.servicioId); if (s) s.componentes.filter(k => k.tipo === 'receta').forEach(k => { const rec = IX.recetas.get(k.refId); if (rec) r.push(rec.nombre); }); }
+    (c.rentaIds || []).forEach(id => { const it = db.rentas.find(x => x.id === id); if (it) r.push(it.nombre + ' · ' + dinero(it.precio) + ' por ' + (it.unidad || 'pza')); });
+    return r;
+  }
+  function textosCampana(c) {
+    const precio = C.num(c.precioDesde) ? 'Desde ' + dineroCorto(c.precioDesde) + ' ' + (c.unidadPrecio || '') : '';
+    const vence = c.hasta ? 'Válido hasta el ' + fechaCorta(c.hasta) : '';
+    const tags = { eventos: '#Eventos #Catering #Banquetes', servicio: '#Catering #ComidaEmpresarial', mobiliario: '#RentaDeMobiliario #Eventos', salon: '#SalonDeEventos #Eventos' }[c.objetivo] || '#Eventos';
+    const lineas = a => a.filter(Boolean).join('\n');
+    return {
+      instagram: lineas([c.titulo + ' ✨', '', c.descripcion, '', precio, vence, '', 'Cotiza en el enlace de nuestra biografía o escríbenos por WhatsApp.', '', '#CIVIZO #Monterrey ' + tags]),
+      facebook: lineas([c.titulo, '', c.descripcion, '', precio, vence, '', 'Pide tu cotización aquí: ' + ligaPromo(c, 'facebook')]),
+      whatsapp: lineas(['Hola 👋 En ' + (db.empresa.nombre || 'CIVIZO') + ' tenemos: *' + c.titulo + '*', c.descripcion, precio, vence, '', 'Cotiza en: ' + ligaPromo(c, 'whatsapp')]),
+      historia: lineas([c.titulo, precio, vence, 'Toca el enlace para cotizar'])
+    };
+  }
+  const PLANTILLAS = {
+    eventos: { nombre: 'Temporada de eventos', titulo: 'Tu evento, con todo resuelto', descripcion: 'Menú, montaje y servicio para tu celebración o evento de empresa. Recetas estandarizadas: el mismo sabor para 30 o para 300 invitados.', unidadPrecio: 'por persona' },
+    servicio: { nombre: 'Promoción de servicio', titulo: 'Coffee break para tus juntas', descripcion: 'Café, pan y fruta servidos puntualmente en tu oficina.', unidadPrecio: 'por persona' },
+    mobiliario: { nombre: 'Renta de mobiliario', titulo: 'Renta de mobiliario para tu evento', descripcion: 'Mesas, sillas, mantelería, loza y equipo en excelente estado, con entrega y recolección.', unidadPrecio: 'por pieza' },
+    salon: { nombre: 'Renta del salón', titulo: 'Renta nuestro salón', descripcion: 'Un espacio listo para tu evento social o empresarial, con la opción de incluir comida y servicio.', unidadPrecio: 'por evento' }
+  };
+  function nuevaCampana(objetivo) {
+    const pl = PLANTILLAS[objetivo] || PLANTILLAS.eventos;
+    const hoy = hoyISO(), fin = (() => { const d = new Date(Date.now() + 30 * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); })();
+    let base = slug(pl.nombre).slice(0, 34), s = base, n = 2;
+    while (db.campanas.some(x => x.slug === s)) s = base + '-' + n++;
+    const c = { id: 'cmp-' + D.uid(), nombre: pl.nombre, slug: s, objetivo, titulo: pl.titulo, descripcion: pl.descripcion, precioDesde: '', unidadPrecio: pl.unidadPrecio, servicioId: '', rentaIds: objetivo === 'salon' ? db.rentas.filter(r => r.tipo === 'Espacio').map(r => r.id) : objetivo === 'mobiliario' ? db.rentas.filter(r => r.tipo !== 'Espacio').map(r => r.id) : [], desde: hoy, hasta: fin, canales: ['whatsapp', 'instagram', 'facebook'], inversion: '', estado: 'borrador', publicada: false, imagen: '', textos: null, creado: D.ahora(), actualizado: D.ahora() };
+    if (objetivo === 'salon' || objetivo === 'mobiliario') { const ps = c.rentaIds.map(id => C.num((db.rentas.find(r => r.id === id) || {}).precio)).filter(x => x > 0); if (ps.length) c.precioDesde = Math.min(...ps); }
+    c.textos = textosCampana(c);
+    db.campanas.push(c); cambioEstructura(); abrir('campana-' + c.id);
+    return c;
+  }
+  function vCampanas() {
+    const lista = db.campanas.slice().sort((a, b) => ({ activa: 0, pausada: 1, borrador: 2, terminada: 3 }[a.estado] - { activa: 0, pausada: 1, borrador: 2, terminada: 3 }[b.estado]) || String(b.creado || '').localeCompare(String(a.creado || '')));
+    const tot = lista.reduce((t, c) => { const m = metricasCampana(c); t.sols += m.sols; t.ventas += m.ventas; t.inv += m.inversion; return t; }, { sols: 0, ventas: 0, inv: 0 });
+    const tarjeta = c => { const m = metricasCampana(c); return '<a class="tarjeta" href="#campana-' + c.id + '"><div class="tarjeta-cab"><h3>' + esc(c.nombre || 'Campaña') + '</h3><span>' + pillCamp(c) + '</span></div>'
+      + '<span class="meta">' + esc(nombreObjetivo(c.objetivo)) + ' · ' + (c.desde ? fechaCorta(c.desde) : '—') + ' al ' + (c.hasta ? fechaCorta(c.hasta) : '—') + '</span>'
+      + '<div class="cifras"><div><b>' + m.sols + '</b><span>solicitudes</span></div><div><b>' + m.cerrados + '</b><span>eventos cerrados</span></div><div><b>' + dinero(m.ventas) + '</b><span>ventas' + (m.retorno ? ' · ' + m.retorno.toFixed(1) + '× retorno' : '') + '</span></div></div></a>'; };
+    ctx.acciones = { nuevaCampana: () => abrirModal({ titulo: 'Nueva campaña', compacto: true, cuerpo: '<p class="tenue">¿Qué quieres promocionar?</p><div class="hoja-iconos">' + OBJETIVOS.map(o => '<button type="button" data-obj="' + o[0] + '">' + ico(o[2]) + o[1] + '</button>').join('') + '</div>', alAbrir: c => c.addEventListener('click', ev => { const b = ev.target.closest('[data-obj]'); if (b) nuevaCampana(b.dataset.obj); }) }) };
+    return '<div class="cabecera"><div><span class="ceja">Marketing</span><h1>Campañas</h1></div><div class="acciones"><button class="btn primario" data-accion="nuevaCampana">' + ico('mas') + 'Nueva campaña</button></div></div>'
+      + '<div class="metricas"><div class="metrica destacada"><span class="et">Activas</span><span class="val">' + lista.filter(c => c.estado === 'activa').length + '</span><span class="det">de ' + lista.length + ' campañas</span></div><div class="metrica"><span class="et">Solicitudes</span><span class="val">' + tot.sols + '</span><span class="det">llegadas por campañas</span></div><div class="metrica"><span class="et">Ventas</span><span class="val">' + dinero(tot.ventas) + '</span><span class="det">eventos aprobados, sin IVA</span></div><div class="metrica"><span class="et">Retorno</span><span class="val">' + (tot.inv ? (tot.ventas / tot.inv).toFixed(1) + '×' : '—') + '</span><span class="det">ventas ÷ inversión ' + (tot.inv ? dinero(tot.inv) : '') + '</span></div></div>'
+      + (lista.length ? '<div class="tarjetas">' + lista.map(tarjeta).join('') + '</div>' : '<div class="vacio"><h3>Crea tu primera campaña</h3><p>Una promoción con página propia, textos e imágenes para Instagram, Facebook y WhatsApp, y ligas que te dicen de dónde llega cada cliente.</p><button class="btn primario" data-accion="nuevaCampana">' + ico('mas') + 'Nueva campaña</button></div>');
+  }
+  function copiaPublica(c) {
+    return { slug: c.slug, titulo: c.titulo, descripcion: c.descripcion, precioDesde: C.num(c.precioDesde) || 0, unidadPrecio: c.unidadPrecio || '', desde: c.desde || '', hasta: c.hasta || '', objetivo: c.objetivo, incluye: incluyeCampana(c), imagen: c.imagen || '', empresa: db.empresa.nombre || 'CIVIZO', actualizado: D.ahora() };
+  }
+  function leerPublicadasLocal() { try { return JSON.parse(localStorage.getItem(CLAVE_CAMP_LOCAL) || '{}'); } catch (e) { return {}; } }
+  async function publicarCampana(c, publicar) {
+    if (NUBE) { if (publicar) await N.publicarCampana(c.slug, copiaPublica(c)); else await N.despublicarCampana(c.slug); }
+    else { const l = leerPublicadasLocal(); if (publicar) l[c.slug] = copiaPublica(c); else delete l[c.slug]; try { localStorage.setItem(CLAVE_CAMP_LOCAL, JSON.stringify(l)); } catch (e) { throw new Error('El navegador no tiene espacio; usa una imagen más ligera'); } }
+    c.publicada = publicar; c.publicadaEn = publicar ? D.ahora() : ''; if (publicar && c.estado === 'borrador') c.estado = 'activa';
+    c.actualizado = D.ahora(); guardar(true);
+  }
+  function vCampana(id) {
+    const c = db.campanas.find(x => x.id === id);
+    if (!c) return noEncontrado('La campaña');
+    ctx.obj = c;
+    c.textos = c.textos || textosCampana(c); c.rentaIds = c.rentaIds || []; c.canales = c.canales || [];
+    const m = metricasCampana(c);
+    const servicios = db.servicios.slice().sort(sortNombre);
+    const conServicio = ['eventos', 'servicio'].includes(c.objetivo), conRentas = ['mobiliario', 'salon'].includes(c.objetivo);
+    ctx.alCambiar = (obj, campo, v) => {
+      if (campo === 'slug') { const s = slug(v).slice(0, 40); if (db.campanas.some(x => x !== c && x.slug === s)) { aviso('Esa liga ya la usa otra campaña', true); return true; } if (c.publicada && s !== c.slug) aviso('Vuelve a publicar para estrenar la liga nueva'); obj.slug = s; return true; }
+      return false;
+    };
+    ctx.recalcular = () => { actualizarTitulo(c.nombre || 'Campaña'); pintarImagenes(c); const ligas = capaActual().querySelector('#ligasCamp'); if (ligas) ligas.innerHTML = ligasHTML(c); };
+    ctx.alPintar = () => { pintarImagenes(c); };
+    ctx.acciones = {
+      publicar: async (d, b) => {
+        if (!c.slug) return aviso('Escribe la liga de la campaña', true);
+        if (!c.titulo) return aviso('Escribe el título de la oferta', true);
+        b.disabled = true;
+        try { await publicarCampana(c, true); render(); aviso('Campaña publicada'); } catch (e) { aviso(e.message === 'SIN_PERMISO' ? 'Solo un administrador puede publicar campañas' : 'No se pudo publicar: ' + e.message, true); b.disabled = false; }
+      },
+      despublicar: () => confirmar('Quitar publicación', 'La página de esta campaña dejará de estar disponible.', 'Quitar', async () => { try { await publicarCampana(c, false); render(); aviso('Campaña despublicada'); } catch (e) { aviso('No se pudo quitar: ' + e.message, true); } }),
+      generarTextos: () => { c.textos = textosCampana(c); c.actualizado = D.ahora(); guardar(true); render(); aviso('Textos generados con los datos de la oferta'); },
+      copiarTexto: d => copiar(c.textos[d.canal] || '', 'Texto copiado'),
+      copiarLiga: d => copiar(ligaPromo(c, d.canal), 'Liga copiada'),
+      precioServicio: () => { const s = IX.servicios.get(c.servicioId); if (!s) return aviso('Elige un servicio', true); c.precioDesde = C.r2(C.costoServicio(s, IX).precioSugerido); c.unidadPrecio = 'por persona'; guardar(true); render(); },
+      imagenCamp: () => elegirImagen(async file => { try { c.imagen = await comprimirImagen(file, 1200); c.actualizado = D.ahora(); guardar(true); render(); aviso('Imagen lista' + (c.publicada ? '; vuelve a publicar para actualizar la página' : '')); } catch (e) { aviso(e.message, true); } }),
+      quitarImagenCamp: () => { c.imagen = ''; guardar(true); render(); },
+      bajarImagen: d => { const cv = capaActual().querySelector('#cv-' + d.formato); if (!cv) return; cv.toBlob(blob => descargarBlob(blob, slug(c.nombre || 'campana') + '-' + d.formato + '.png'), 'image/png'); },
+      eliminar: () => confirmar('Eliminar campaña', 'Se eliminará la campaña' + (c.publicada ? ' y su página publicada' : '') + '. Las solicitudes y eventos que trajo se conservan.', 'Eliminar', async () => { if (c.publicada) { try { await publicarCampana(c, false); } catch (e) { /* */ } } db.campanas = db.campanas.filter(x => x !== c); cambioEstructura(); atras(); aviso('Campaña eliminada'); })
+    };
+    const canalTxt = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['whatsapp', 'WhatsApp'], ['historia', 'Historia']];
+    return '<div class="cabecera"><div><span class="ceja">Campaña · ' + esc(nombreObjetivo(c.objetivo)) + '</span><h1>' + esc(c.nombre || 'Campaña') + '</h1></div>'
+      + '<div class="acciones">' + (c.publicada ? '<a class="btn" href="' + esc(ligaPromo(c)) + '" target="_blank" rel="noopener">' + ico('externo') + 'Ver página</a><button class="btn primario" data-accion="publicar">' + ico('check') + 'Actualizar publicación</button>' : '<button class="btn primario" data-accion="publicar">' + ico('web') + 'Publicar</button>') + '<button class="btn peligro" data-accion="eliminar">' + ico('borrar') + 'Eliminar</button></div></div>'
+      + '<div class="rejilla r-lateral"><div class="rejilla">'
+      + '<section class="panel"><h2>Oferta</h2><div class="campos">'
+      + campoTexto('Nombre interno', 'nombre', c.nombre, { ancho: true })
+      + campoTexto('Título de la oferta', 'titulo', c.titulo, { ancho: true, ayuda: 'Lo primero que lee tu cliente' })
+      + campoTexto('Descripción', 'descripcion', c.descripcion, { area: true, ancho: true, filas: 3 })
+      + campoSelect('Objetivo', 'objetivo', c.objetivo, OBJETIVOS.map(o => [o[0], o[1]]), { rerender: true })
+      + campoTexto('Precio desde', 'precioDesde', c.precioDesde, { num: true, suf: 'MXN', ayuda: 'Opcional' })
+      + campoTexto('Precio expresado', 'unidadPrecio', c.unidadPrecio, { ph: 'por persona, por evento…' })
+      + (conServicio ? '<label class="campo"><span>Servicio que se ofrece</span><select data-campo="servicioId" data-rerender id="f-servicioId"><option value="">Ninguno</option>' + servicios.map(s => '<option value="' + s.id + '"' + (s.id === c.servicioId ? ' selected' : '') + '>' + esc(s.nombre) + '</option>').join('') + '</select>' + (c.servicioId ? '<small><button type="button" class="btn chico" data-accion="precioServicio">Usar su precio por persona</button></small>' : '') + '</label>' : '')
+      + (conRentas ? '<div class="campo ancho"><span class="etq">Artículos que se promocionan</span><div class="chips-sel">' + (db.rentas.length ? db.rentas.slice().sort(sortNombre).map(r => '<label><input type="checkbox" data-campo="rentaIds" data-arreglo="1" value="' + r.id + '"' + (c.rentaIds.includes(r.id) ? ' checked' : '') + '>' + esc(r.nombre) + '</label>').join('') : '<a class="btn chico" href="#rentas">Crea tu catálogo de renta</a>') + '</div></div>' : '')
+      + campoTexto('Inicia', 'desde', c.desde, { tipo: 'date' }) + campoTexto('Termina', 'hasta', c.hasta, { tipo: 'date' })
+      + campoTexto('Inversión en anuncios', 'inversion', c.inversion, { num: true, suf: 'MXN', ayuda: 'Para medir el retorno' })
+      + '<div class="campo"><span class="etq">Canales</span><div class="chips-sel">' + CANALES.map(k => '<label><input type="checkbox" data-campo="canales" data-arreglo="1" value="' + k[0] + '"' + (c.canales.includes(k[0]) ? ' checked' : '') + '>' + k[1] + '</label>').join('') + '</div></div>'
+      + '</div></section>'
+      + '<section class="panel"><div class="panel-cab"><div><h2>Imagen</h2><p>Aparece en la página de la campaña y en las imágenes para redes.</p></div><div class="acciones"><button class="btn chico" data-accion="imagenCamp">' + ico('subir') + (c.imagen ? 'Cambiar' : 'Subir foto') + '</button>' + (c.imagen ? '<button class="icono-btn" data-accion="quitarImagenCamp" aria-label="Quitar imagen">✕</button>' : '') + '</div></div>'
+      + '<div class="imagenes-camp"><figure><canvas id="cv-publicacion" width="1080" height="1080" aria-label="Imagen para publicación"></canvas><figcaption><span>Publicación 1:1</span><button class="btn chico" data-accion="bajarImagen" data-formato="publicacion">' + ico('bajar') + 'Descargar</button></figcaption></figure>'
+      + '<figure><canvas id="cv-historia" width="1080" height="1920" aria-label="Imagen para historia"></canvas><figcaption><span>Historia 9:16</span><button class="btn chico" data-accion="bajarImagen" data-formato="historia">' + ico('bajar') + 'Descargar</button></figcaption></figure></div></section>'
+      + '<section class="panel"><div class="panel-cab"><div><h2>Textos para redes</h2><p>Edítalos a tu gusto y cópialos al publicar.</p></div><button class="btn chico" data-accion="generarTextos">Volver a generar</button></div>'
+      + canalTxt.map(([k, n]) => '<label class="campo"><span>' + n + ' <button type="button" class="btn chico fantasma" data-accion="copiarTexto" data-canal="' + k + '">' + ico('copiar') + 'Copiar</button></span><textarea data-campo="' + k + '" data-grupo="textos" rows="' + (k === 'historia' ? 3 : 6) + '">' + esc(c.textos[k] || '') + '</textarea></label>').join('')
+      + '</section></div>'
+      + '<aside class="pegajoso rejilla"><section class="panel"><h2>Publicación</h2><div class="campos" style="grid-template-columns:minmax(0,1fr)">' + campoSelect('Estado', 'estado', c.estado, Object.keys(EST_CAMP).map(k => [k, EST_CAMP[k][0]])) + campoTexto('Liga', 'slug', c.slug, { ayuda: 'promo.html?c=…' }) + '</div>'
+      + '<p>' + pillCamp(c) + '</p><div id="ligasCamp">' + ligasHTML(c) + '</div>'
+      + (c.publicada ? '<button class="btn chico fantasma" data-accion="despublicar">Quitar publicación</button>' : '<p class="tenue">Publica la campaña para activar su página y sus ligas.</p>') + '</section>'
+      + '<section class="panel"><h2>Resultados</h2><div class="caja-doble"><div><span class="et">Solicitudes</span><b>' + m.sols + '</b></div><div class="acento"><span class="et">Ventas</span><b>' + dinero(m.ventas) + '</b></div></div>'
+      + '<div class="resumen"><div class="fila"><span>Eventos creados</span><span>' + m.eventos + '</span></div><div class="fila"><span>Cerrados (aprobados o realizados)</span><span>' + m.cerrados + (m.sols ? ' · ' + pct(m.conversion) : '') + '</span></div><div class="fila"><span>Costo por solicitud</span><span>' + (m.costoSol ? dinero(m.costoSol) : '—') + '</span></div><div class="fila"><span>Retorno de la inversión</span><span>' + (m.retorno ? m.retorno.toFixed(1) + '×' : '—') + '</span></div>'
+      + Object.keys(m.porCanal).map(k => '<div class="fila sub"><span>Desde ' + esc((CANALES.find(x => x[0] === k) || [k, k === 'directo' ? 'liga directa' : k])[1]) + '</span><span>' + m.porCanal[k] + '</span></div>').join('') + '</div></section></aside></div>';
+  }
+  function ligasHTML(c) {
+    if (!c.slug) return '';
+    return '<div class="ligas">' + [['', 'Liga general']].concat(CANALES.filter(k => (c.canales || []).includes(k[0]))).map(k => '<div class="liga"><span><b>' + k[1] + '</b><br><span class="tenue">' + esc(ligaPromo(c, k[0]).replace(/^https?:\/\//, '')) + '</span></span><button type="button" class="icono-btn ir" data-accion="copiarLiga" data-canal="' + k[0] + '" aria-label="Copiar liga ' + k[1] + '" title="Copiar">' + ico('copiar') + '</button></div>').join('') + '</div>';
+  }
+  function copiar(texto, msj) {
+    (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(() => aviso(msj)).catch(() => {
+      const t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); aviso(msj); } catch (e) { aviso('No se pudo copiar', true); } t.remove();
+    });
+  }
+  function descargarBlob(blob, nombre) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  /* ---------------------------------------------------------------- Imágenes para redes (canvas) */
+  const cacheImg = {};
+  function cargarImg(src) { if (!src) return Promise.resolve(null); if (cacheImg[src]) return cacheImg[src]; return (cacheImg[src] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; })); }
+  function pintarImagenes(c) {
+    const go = () => ['publicacion', 'historia'].forEach(f => { const cv = capaActual().querySelector('#cv-' + f); if (cv) cargarImg(c.imagen).then(img => dibujarPieza(cv, c, img, f)); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  }
+  function envolver(ctx2, texto, ancho) {
+    const palabras = String(texto || '').split(/\s+/), lineas = []; let l = '';
+    palabras.forEach(p => { const t = l ? l + ' ' + p : p; if (ctx2.measureText(t).width > ancho && l) { lineas.push(l); l = p; } else l = t; });
+    if (l) lineas.push(l); return lineas;
+  }
+  function dibujarPieza(cv, c, img, formato) {
+    const g = cv.getContext('2d'), W = cv.width, H = cv.height, P = 84, naranja = '#F26522';
+    g.clearRect(0, 0, W, H); g.fillStyle = '#1F1F1F'; g.fillRect(0, 0, W, H);
+    const altoFoto = formato === 'historia' ? H * .5 : H;
+    if (img) {
+      const k = Math.max(W / img.width, altoFoto / img.height), w = img.width * k, h = img.height * k;
+      g.drawImage(img, (W - w) / 2, (altoFoto - h) / 2, w, h);
+      const gr = g.createLinearGradient(0, formato === 'historia' ? altoFoto * .55 : H * .25, 0, altoFoto);
+      gr.addColorStop(0, 'rgba(31,31,31,0)'); gr.addColorStop(1, 'rgba(31,31,31,.96)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, altoFoto);
+    } else {
+      const rg = g.createRadialGradient(W * .85, H * .1, 10, W * .85, H * .1, W * .9);
+      rg.addColorStop(0, 'rgba(242,101,34,.35)'); rg.addColorStop(1, 'rgba(242,101,34,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    }
+    // Isotipo: cinco figuras y arco (mismas proporciones del logo)
+    const iso = (x, y, esc2) => {
+      [260, 330, 400, 470, 540].forEach(cx => {
+        const col = cx === 400 ? naranja : '#FFFFFF';
+        g.fillStyle = col; g.beginPath(); g.arc(x + (cx - 215) * esc2, y + (100 - 85) * esc2, 12 * esc2, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = col; g.lineWidth = 10 * esc2; g.lineCap = 'round'; g.beginPath();
+        g.moveTo(x + (cx - 22 - 215) * esc2, y + (159 - 85) * esc2); g.quadraticCurveTo(x + (cx - 20 - 215) * esc2, y + (127 - 85) * esc2, x + (cx - 215) * esc2, y + (127 - 85) * esc2);
+        g.quadraticCurveTo(x + (cx + 20 - 215) * esc2, y + (127 - 85) * esc2, x + (cx + 22 - 215) * esc2, y + (159 - 85) * esc2); g.stroke();
+      });
+      g.strokeStyle = naranja; g.lineWidth = 8 * esc2; g.beginPath(); g.moveTo(x + 10 * esc2, y + 93 * esc2); g.quadraticCurveTo(x + 185 * esc2, y + 127 * esc2, x + 360 * esc2, y + 93 * esc2); g.stroke();
+    };
+    iso(P, P - 10, .42);
+    g.fillStyle = '#FFFFFF'; g.font = '700 30px Montserrat, sans-serif'; g.textBaseline = 'alphabetic';
+    if (g.letterSpacing !== undefined) g.letterSpacing = '10px';
+    g.fillText('CIVIZO', P + 170, P + 38);
+    if (g.letterSpacing !== undefined) g.letterSpacing = '0px';
+    // Texto
+    let y = formato === 'historia' ? altoFoto + 120 : H - P;
+    const precio = C.num(c.precioDesde) ? 'Desde ' + dineroCorto(c.precioDesde) + ' ' + (c.unidadPrecio || '') : '';
+    g.font = '700 ' + (formato === 'historia' ? 92 : 78) + 'px Montserrat, sans-serif';
+    const lt = envolver(g, c.titulo || 'Tu evento con CIVIZO', W - P * 2).slice(0, 4);
+    const altoT = (formato === 'historia' ? 104 : 88);
+    const bloque = lt.length * altoT + (precio ? 130 : 0) + 70;
+    if (formato !== 'historia') y = H - P - bloque + altoT;
+    g.fillStyle = '#FFFFFF'; lt.forEach(l => { g.fillText(l, P, y); y += altoT; });
+    if (precio) {
+      g.font = '600 44px Montserrat, sans-serif';
+      const w = g.measureText(precio).width + 60;
+      y += 10; g.fillStyle = naranja; const r = 36; const bx = P, by = y - 50;
+      g.beginPath(); g.moveTo(bx + r, by); g.arcTo(bx + w, by, bx + w, by + 72, r); g.arcTo(bx + w, by + 72, bx, by + 72, r); g.arcTo(bx, by + 72, bx, by, r); g.arcTo(bx, by, bx + w, by, r); g.fill();
+      g.fillStyle = '#FFFFFF'; g.fillText(precio, bx + 30, y + 2); y += 100;
+    }
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 34px Poppins, sans-serif';
+    const pie = [c.hasta ? 'Válido hasta el ' + fechaCorta(c.hasta) : '', 'Cotiza por WhatsApp o en nuestra página'].filter(Boolean).join(' · ');
+    envolver(g, pie, W - P * 2).slice(0, 2).forEach(l => { g.fillText(l, P, y); y += 46; });
+    if (formato === 'historia' && c.descripcion) {
+      g.font = '400 40px Poppins, sans-serif'; g.fillStyle = 'rgba(255,255,255,.85)'; y += 30;
+      envolver(g, c.descripcion, W - P * 2).slice(0, 5).forEach(l => { g.fillText(l, P, y); y += 56; });
+    }
   }
 
   /* ================================================================ INVENTARIO
@@ -2385,7 +2714,7 @@
     const pillSol = id => { const e = ESTATUS_SOL.find(x => x[0] === id) || ESTATUS_SOL[0]; return '<span class="pill ' + e[2] + '">' + e[1] + '</span>'; };
     const tarjeta = s => {
       const tel = String(s.telefono || '').replace(/[^\d+]/g, ''), wa = tel.replace(/\D/g, '');
-      return '<article class="solicitud"><div class="sol-cab"><div><b>' + esc(s.nombre) + '</b>' + (s.empresa ? '<span class="tenue"> · ' + esc(s.empresa) + '</span>' : '') + '<br><span class="tenue">Recibida ' + textoEdad(s.creado).toLowerCase() + ' · ' + esc(s.origen || 'sitio web') + '</span></div>' + pillSol(s.estatus) + '</div>'
+      return '<article class="solicitud"><div class="sol-cab"><div><b>' + esc(s.nombre) + '</b>' + (s.empresa ? '<span class="tenue"> · ' + esc(s.empresa) + '</span>' : '') + '<br><span class="tenue">Recibida ' + textoEdad(s.creado).toLowerCase() + ' · ' + esc(s.origen || 'sitio web') + (s.canal ? ' · ' + esc(s.canal) : '') + '</span></div>' + pillSol(s.estatus) + '</div>'
         + '<div class="sol-datos"><span>' + ico('servicios') + esc(s.servicio || 'Sin especificar') + '</span><span>' + ico('eventos') + (s.fecha ? fechaCorta(s.fecha) : 'Sin fecha') + '</span><span>' + ico('usuarios') + (C.num(s.personas) ? n0(s.personas) + ' personas' : 'Personas sin definir') + '</span></div>'
         + (s.mensaje ? '<p class="sol-msj">' + esc(s.mensaje) + '</p>' : '')
         + '<div class="sol-contacto">' + (tel ? '<a class="btn chico" href="tel:' + esc(tel) + '">' + esc(s.telefono) + '</a>' : '') + (wa.length >= 10 ? '<a class="btn chico" href="https://wa.me/' + (wa.length === 10 ? '52' + wa : wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + (s.correo ? '<a class="btn chico" href="mailto:' + esc(s.correo) + '">' + esc(s.correo) + '</a>' : '') + '</div>'
@@ -2398,7 +2727,13 @@
       solEstatus: d => { const s = db.solicitudes.find(x => x.id === d.id); if (!s) return; s.estatus = d.est; s.actualizado = D.ahora(); guardar(true); render(); },
       solEvento: d => {
         const s = db.solicitudes.find(x => x.id === d.id); if (!s) return;
-        const e = nuevoEvento({ nombre: (s.servicio || 'Evento') + ' · ' + (s.empresa || s.nombre), cliente: s.empresa || s.nombre, contacto: s.nombre, telefono: s.telefono || '', fecha: s.fecha || '', personas: C.num(s.personas) || 50, notas: 'Solicitud del sitio web' + (s.correo ? ' (' + s.correo + ')' : '') + (s.mensaje ? ': ' + s.mensaje : '') });
+        const cp = s.campana && db.campanas.find(c => c.slug === s.campana);
+        const extra = {};
+        if (cp && cp.servicioId && IX.servicios.get(cp.servicioId)) extra.lineas = [{ tipo: 'servicio', refId: cp.servicioId, cantidad: '' }];
+        if (cp && (cp.rentaIds || []).length) extra.rentas = cp.rentaIds.map(id => db.rentas.find(r => r.id === id)).filter(Boolean).map(it => ({ itemId: it.id, cantidad: it.tipo === 'Espacio' ? 1 : 0, precio: C.num(it.precio) }));
+        const e = nuevoEvento(Object.assign(extra, { nombre: (s.servicio || 'Evento') + ' · ' + (s.empresa || s.nombre), cliente: s.empresa || s.nombre, contacto: s.nombre, telefono: s.telefono || '', fecha: s.fecha || '', personas: C.num(s.personas) || 50, notas: (cp ? 'Campaña «' + cp.nombre + '»' + (s.canal ? ' vía ' + s.canal : '') : 'Solicitud del sitio web') + (s.correo ? ' (' + s.correo + ')' : '') + (s.mensaje ? ': ' + s.mensaje : '') }));
+        const camp = s.campana && db.campanas.find(c => c.slug === s.campana);
+        if (camp) { e.campanaId = camp.id; e.actualizado = D.ahora(); }
         s.estatus = 'cotizada'; s.eventoId = e.id; s.actualizado = D.ahora(); guardar(true);
       }
     };
@@ -2425,7 +2760,7 @@
       }),
       cargarEjemplo: () => confirmar('Cargar datos de ejemplo', 'Se agregarán los insumos, recetas, servicios y el evento de ejemplo a tu información actual.', 'Agregar', () => {
         const ej = D.ejemplo();
-        ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos'].forEach(k => { const ids = new Set(db[k].map(x => x.id)); ej[k].forEach(x => { if (!ids.has(x.id)) db[k].push(x); }); });
+        ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos', 'rentas', 'campanas'].forEach(k => { const ids = new Set(db[k].map(x => x.id)); ej[k].forEach(x => { if (!ids.has(x.id)) db[k].push(x); }); });
         cambioEstructura(); aviso('Datos de ejemplo agregados'); render();
       }),
       subirLocal: () => confirmar('Subir a la nube', 'Se agregarán a la nube los insumos, recetas, servicios y eventos guardados en este navegador que todavía no estén en ella. No se borra nada.', 'Subir', subirDatosLocales),
@@ -2608,14 +2943,17 @@
         const desc = descripcionLinea(e.lineas[x.i]);
         filas += '<tr><td><b>' + esc(x.l.nombre) + '</b>' + (desc ? '<br><span style="color:#666;font-size:9pt">' + esc(desc) + '</span>' : '') + '</td><td class="num">' + n0(x.l.cantidad) + '</td><td class="num">' + dinero(x.l.cantidad ? importe / x.l.cantidad : 0) + '</td><td class="num">' + dinero(importe) + '</td></tr>';
       });
-    } else filas = '<tr><td><b>Servicio integral de alimentos y bebidas</b></td><td class="num">' + n0(q.personas) + '</td><td class="num">' + dinero(q.personas ? q.precioBruto / q.personas : 0) + '</td><td class="num">' + dinero(q.precioBruto) + '</td></tr>';
+    } else if (q.precioBruto > 0.005) filas = '<tr><td><b>Servicio integral de alimentos y bebidas</b></td><td class="num">' + n0(q.personas) + '</td><td class="num">' + dinero(q.personas ? q.precioBruto / q.personas : 0) + '</td><td class="num">' + dinero(q.precioBruto) + '</td></tr>';
+    (e.rentas || []).forEach(x => { const it = db.rentas.find(r => r.id === x.itemId); if (!it || !C.num(x.cantidad)) return; filas += '<tr><td><b>Renta: ' + esc(it.nombre) + '</b>' + (it.descripcion ? '<br><span style="color:#666;font-size:9pt">' + esc(it.descripcion) + '</span>' : '') + '</td><td class="num">' + n0(x.cantidad) + '</td><td class="num">' + dinero(x.precio) + '</td><td class="num">' + dinero(C.num(x.cantidad) * C.num(x.precio)) + '</td></tr>'; });
+    const dep = depositoDe(e);
     const incluye = e.personal.filter(p => p.puesto && C.num(p.cantidad)).map(p => n0(p.cantidad) + ' ' + esc(p.puesto).toLowerCase()).concat(e.gastos.filter(g => g.concepto).map(g => esc(g.concepto).toLowerCase()));
     return encabezadoDoc('Cotización', '<div><b>' + esc(e.folio) + '</b></div><div>Fecha: ' + fechaCorta(hoyISO()) + '</div>')
       + datosEventoDoc(e)
       + '<h2>Propuesta</h2><table><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">Precio unitario</th><th class="num">Importe</th></tr></thead><tbody>' + filas + '</tbody></table>'
-      + '<div class="totales">' + (q.descuento > 0 ? '<div><span>Importe</span><span>' + dinero(q.precioBruto) + '</span></div><div><span>Descuento (' + pct(e.descuento) + ')</span><span>−' + dinero(q.descuento) + '</span></div>' : '')
+      + '<div class="totales">' + (q.descuento > 0 ? '<div><span>Alimentos y servicio</span><span>' + dinero(q.precioBruto) + '</span></div><div><span>Descuento (' + pct(e.descuento) + ')</span><span>−' + dinero(q.descuento) + '</span></div>' + (q.rentas ? '<div><span>Rentas</span><span>' + dinero(q.rentas) + '</span></div>' : '') : '')
       + '<div><span>Subtotal</span><span>' + dinero(q.subtotal) + '</span></div><div><span>IVA (' + pct(e.iva) + ')</span><span>' + dinero(q.iva) + '</span></div><div class="gran"><span>Total</span><span>' + dinero(q.total) + '</span></div>'
       + '<div><span>Precio por persona (sin IVA)</span><span>' + dinero(q.precioPorPersona) + '</span></div></div>'
+      + (dep ? '<p style="margin-top:8px"><b>Depósito en garantía por las rentas:</b> ' + dinero(dep) + ', reembolsable al devolver en buen estado.</p>' : '')
       + (incluye.length ? '<h2>Incluye</h2><p>' + incluye.join(', ') + '.</p>' : '')
       + (e.condiciones ? '<h2>Condiciones</h2><p>' + esc(e.condiciones).replace(/\n/g, '<br>') + '</p>' : '')
       + '<div class="firmas"><div>' + esc(db.empresa.responsable || db.empresa.nombre) + '</div><div>Acepto · ' + esc(e.cliente || 'Cliente') + '</div></div>' + pieDoc();
@@ -2627,6 +2965,7 @@
       + '<h2>Alimentos y bebidas</h2><table><thead><tr><th>Concepto</th><th class="num">Cantidad</th><th class="num">Costo unitario</th><th class="num">Costo</th></tr></thead><tbody>' + q.lineas.map(l => '<tr><td>' + esc(l.nombre) + '</td><td class="num">' + n0(l.cantidad) + '</td><td class="num">' + dinero(l.unitario) + '</td><td class="num">' + dinero(l.total) + '</td></tr>').join('') + '</tbody></table>'
       + (e.personal.length ? '<h2>Personal</h2><table><thead><tr><th>Puesto</th><th class="num">Personas</th><th class="num">Horas</th><th class="num">Tarifa</th><th class="num">Costo</th></tr></thead><tbody>' + e.personal.map(p => '<tr><td>' + esc(p.puesto) + '</td><td class="num">' + n0(p.cantidad) + '</td><td class="num">' + C.fmtCant(p.horas) + '</td><td class="num">' + dinero(p.tarifa) + '</td><td class="num">' + dinero(C.num(p.cantidad) * C.num(p.horas) * C.num(p.tarifa)) + '</td></tr>').join('') + '</tbody></table>' : '')
       + (e.gastos.length ? '<h2>Logística y otros gastos</h2><table><tbody>' + e.gastos.map(g => '<tr><td>' + esc(g.concepto) + '</td><td class="num">' + dinero(g.monto) + '</td></tr>').join('') + '</tbody></table>' : '')
+      + ((e.rentas || []).length ? '<h2>Rentas (ingreso sin costo)</h2><table><tbody>' + e.rentas.map(x => { const it = db.rentas.find(r => r.id === x.itemId); return '<tr><td>' + esc(it ? it.nombre : 'Artículo') + '</td><td class="num">' + n0(x.cantidad) + ' × ' + dinero(x.precio) + '</td><td class="num">' + dinero(C.num(x.cantidad) * C.num(x.precio)) + '</td></tr>'; }).join('') + '</tbody></table>' : '')
       + '<div class="totales"><div><span>Alimentos</span><span>' + dinero(q.alimentos) + '</span></div><div><span>Personal</span><span>' + dinero(q.personal) + '</span></div><div><span>Logística</span><span>' + dinero(q.gastos) + '</span></div><div><span>Indirectos (' + pct(e.indirectos) + ')</span><span>' + dinero(q.indirectos) + '</span></div>'
       + '<div class="gran"><span>Costo total</span><span>' + dinero(q.costoTotal) + '</span></div><div><span>Venta sin IVA</span><span>' + dinero(q.subtotal) + '</span></div><div><span>Utilidad</span><span>' + dinero(q.utilidad) + ' (' + pct(q.margenReal) + ')</span></div><div><span>Food cost</span><span>' + pct(q.foodCost) + '</span></div><div><span>Costo / precio por persona</span><span>' + dinero(q.costoPorPersona) + ' / ' + dinero(q.precioPorPersona) + '</span></div></div>'
       + (e.notas ? '<h2>Notas</h2><p>' + esc(e.notas).replace(/\n/g, '<br>') + '</p>' : '') + pieDoc();

@@ -24,7 +24,7 @@
   const CFG = raizGlobal.CONFIG_NUBE || {};
   const HAY_NUBE = !!(CFG.apiKey && CFG.projectId);
   const LLAVE_SESION = 'civizo.sesion.v1';
-  const COLS = ['insumos', 'recetas', 'servicios', 'eventos', 'solicitudes', 'proveedores', 'movimientos'];
+  const COLS = ['insumos', 'recetas', 'servicios', 'eventos', 'solicitudes', 'proveedores', 'movimientos', 'rentas', 'campanas'];
   const ROLES = [
     { id: 'owner', nombre: 'Dueño', desc: 'Todo, incluidas las cuentas' },
     { id: 'admin', nombre: 'Administrador', desc: 'Todo, incluidas las cuentas y ajustes' },
@@ -332,6 +332,14 @@
     async guardarSitio(contenido) { const o = Object.assign({}, contenido); delete o.id; await escribir('sitio/publico', o); },
     async guardarFoto(slot, data) { await escribir('sitio_fotos/' + encodeURIComponent(slot), { data, actualizado: new Date().toISOString() }); },
     async borrarFoto(slot) { await borrar('sitio_fotos/' + encodeURIComponent(slot)); },
+    /* Campañas publicadas: copia pública de cada campaña activa. */
+    async leerCampanasPublicas() {
+      const d = await publico('/campanas_publicas?pageSize=50').catch(() => null);
+      return ((d && d.documents) || []).map(docDe);
+    },
+    async leerCampanaPublica(slug) { const d = await publico('/campanas_publicas/' + encodeURIComponent(slug)); return d ? docDe(d) : null; },
+    async publicarCampana(slug, obj) { await escribir('campanas_publicas/' + encodeURIComponent(slug), obj); },
+    async despublicarCampana(slug) { await borrar('campanas_publicas/' + encodeURIComponent(slug)); },
     /** Solicitud de cotización enviada desde el sitio (sin sesión). */
     async enviarSolicitud(sol) { await publico('/solicitudes', { method: 'POST', body: JSON.stringify({ fields: aCampos(sol) }) }); },
 

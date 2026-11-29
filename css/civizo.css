@@ -84,7 +84,9 @@ svg { flex: none; }
 .capa.compacta .barra { box-shadow: 0 1px 0 var(--linea); }
 .barra-titulo { flex: 1; min-width: 0; font: 600 .98rem var(--f-titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .2s; }
 .capa.compacta .barra-titulo { opacity: 1; transform: none; }
-.barra-acc { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-width: 0; }
+.barra-acc { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; margin: -4px -2px; }
+.barra-acc::-webkit-scrollbar { display: none; }
+.barra-titulo { flex: 1 1 0; }
 .barra-acc .acciones { flex-wrap: nowrap; gap: 6px; }
 .barra-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--superficie); box-shadow: var(--sombra); display: inline-grid; place-items: center; cursor: pointer; color: var(--tinta); flex: none; }
 .barra-btn:hover { background: var(--superficie-2); }
@@ -530,3 +532,14 @@ details summary { cursor: pointer; }
 /* ================================================== Inventario */
 .pf-captura.conteo { grid-template-columns: minmax(0, 1fr) 96px auto; }
 .chips-sel label:has(input[type=radio]:checked) { background: var(--acento-fondo); color: var(--acento-tinta); font-weight: 500; }
+
+/* ================================================== Campañas */
+.imagenes-camp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .58fr); gap: 14px; align-items: start; }
+.imagenes-camp figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.imagenes-camp canvas { width: 100%; height: auto; border-radius: var(--radio-m); background: #1F1F1F; display: block; }
+.imagenes-camp figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .8rem; color: var(--tinta-suave); flex-wrap: wrap; }
+@media (max-width: 560px) { .imagenes-camp { grid-template-columns: minmax(0, 1fr); } .imagenes-camp figure:last-child canvas { max-width: 60%; } }
+.ligas { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.liga { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--superficie-2); border-radius: var(--radio-c); padding: 8px 10px 8px 12px; font-size: .82rem; min-width: 0; }
+.liga > span { min-width: 0; overflow-wrap: anywhere; }
+.campo > span .btn { margin-left: 6px; vertical-align: middle; }

@@ -58,7 +58,7 @@
       version: 1,
       empresa: { nombre: 'CIVIZO', lema: 'Servicios Alimentarios', responsable: '', telefono: '', correo: '', ciudad: 'Monterrey, N.L.' },
       parametros: { iva: 16, margen: 35, foodCost: 30, indirectos: 8, diasVigencia: 30, anticipoPct: 50, diasAnticipo: 15, diasSaldo: 3 },
-      insumos: [], recetas: [], servicios: [], eventos: [], solicitudes: [], proveedores: [], movimientos: []
+      insumos: [], recetas: [], servicios: [], eventos: [], solicitudes: [], proveedores: [], movimientos: [], rentas: [], campanas: []
     };
   }
 
@@ -69,11 +69,11 @@
     const out = Object.assign(b, d);
     out.empresa = Object.assign(vacio().empresa, d.empresa || {});
     out.parametros = Object.assign(vacio().parametros, d.parametros || {});
-    ['insumos', 'recetas', 'servicios', 'eventos', 'solicitudes', 'proveedores', 'movimientos'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    ['insumos', 'recetas', 'servicios', 'eventos', 'solicitudes', 'proveedores', 'movimientos', 'rentas', 'campanas'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
     out.insumos.forEach(i => { if (!Array.isArray(i.cotizaciones)) i.cotizaciones = []; if (!Array.isArray(i.historial)) i.historial = []; });
     out.recetas.forEach(r => { r.ingredientes = r.ingredientes || []; r.alergenos = r.alergenos || []; });
     out.servicios.forEach(s => { s.componentes = s.componentes || []; });
-    out.eventos.forEach(e => { e.lineas = e.lineas || []; e.personal = e.personal || []; e.gastos = e.gastos || []; e.pagos = Array.isArray(e.pagos) ? e.pagos : []; e.cobro = e.cobro && typeof e.cobro === 'object' ? e.cobro : {}; });
+    out.eventos.forEach(e => { e.lineas = e.lineas || []; e.personal = e.personal || []; e.gastos = e.gastos || []; e.pagos = Array.isArray(e.pagos) ? e.pagos : []; e.rentas = Array.isArray(e.rentas) ? e.rentas : []; e.cobro = e.cobro && typeof e.cobro === 'object' ? e.cobro : {}; });
     return out;
   }
 
@@ -244,6 +244,14 @@
     mov('arroz', 10000); mov('aceite', 6000); mov('pollo', 4000); mov('frijol', 3000); mov('azucar', 5000); mov('vaso', 100); mov('servilleta', 1000); mov('plato', 50);
     const minimo = (clave, cant, u) => { const x = d.insumos.find(i => i.id === I[clave]); x.inventario = { minimo: cant, minimoUnidad: u, ubicacion: '' }; };
     minimo('arroz', 5, 'kg'); minimo('aceite', 3, 'l'); minimo('pollo', 10, 'kg'); minimo('vaso', 200, 'pza'); minimo('servilleta', 500, 'pza');
+    // Catálogo de renta de ejemplo
+    const renta = (clave, o) => d.rentas.push(Object.assign({ id: 'rnt-' + clave, nombre: '', tipo: 'Mobiliario', unidad: 'pza', cantidad: 1, precio: 0, deposito: 0, capacidad: '', descripcion: '', creado: t, actualizado: t, ejemplo: true }, o));
+    renta('mesa', { nombre: 'Mesa redonda para 10', cantidad: 20, precio: 120, descripcion: 'Mesa de 1.80 m para 10 personas' });
+    renta('silla', { nombre: 'Silla Tiffany blanca', cantidad: 200, precio: 25 });
+    renta('mantel', { nombre: 'Mantel y cubremantel', unidad: 'juego', cantidad: 20, precio: 90 });
+    renta('loza', { nombre: 'Juego de loza y cubiertos', unidad: 'juego', cantidad: 150, precio: 18, descripcion: 'Plato base, plato trinche, copa y cubiertos' });
+    renta('chafer', { nombre: 'Chafer de acero inoxidable', tipo: 'Equipo', cantidad: 12, precio: 150, deposito: 300 });
+    renta('salon', { nombre: 'Salón CIVIZO', tipo: 'Espacio', unidad: 'evento', cantidad: 1, precio: 8000, deposito: 2000, capacidad: 120, descripcion: 'Salón para eventos sociales y empresariales' });
     const hoy = new Date();
     const en = dias => { const f = new Date(hoy.getTime() + dias * 864e5); f.setMinutes(f.getMinutes() - f.getTimezoneOffset()); return f.toISOString().slice(0, 10); };
     d.eventos.push({
@@ -262,10 +270,10 @@
 
   /** Quita todo lo marcado como ejemplo (y lo que dependa de ello queda con aviso). */
   function quitarEjemplos(d) {
-    ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos'].forEach(k => { d[k] = d[k].filter(x => !x.ejemplo); });
+    ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos', 'rentas', 'campanas'].forEach(k => { d[k] = d[k].filter(x => !x.ejemplo); });
     return d;
   }
-  function hayEjemplos(d) { return ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos'].some(k => d[k].some(x => x.ejemplo)); }
+  function hayEjemplos(d) { return ['insumos', 'recetas', 'servicios', 'eventos', 'proveedores', 'movimientos', 'rentas', 'campanas'].some(k => d[k].some(x => x.ejemplo)); }
 
   const API = { CLAVE, LINEAS, CATEGORIAS_INSUMO, CATEGORIAS_RECETA, ALERGENOS, ESTATUS, uid, ahora, vacio, normalizar, cargar, guardar, siguienteCodigoReceta, siguienteFolio, ejemplo, quitarEjemplos, hayEjemplos };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

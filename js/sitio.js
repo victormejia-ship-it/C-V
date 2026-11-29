@@ -72,7 +72,23 @@
       $('whatsFlotante').href = url; $('whatsFlotante').hidden = false;
     }
   }
+  function pintarPromos(lista) {
+    const hoy = (() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); })();
+    const vig = (lista || []).filter(c => c && c.slug && (!c.desde || c.desde <= hoy) && (!c.hasta || c.hasta >= hoy));
+    if (!vig.length) return;
+    const din = n => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 }).format(Number(n) || 0);
+    $('listaPromos').innerHTML = vig.map(c => '<a class="promo-card" href="promo.html?c=' + encodeURIComponent(c.slug) + '&m=sitio">'
+      + '<figure class="media">' + (c.imagen ? '<img src="' + c.imagen + '" alt="' + esc(c.titulo) + '" loading="lazy">' : '<div class="arte"><svg><use href="#i-escala"/></svg></div>') + '</figure>'
+      + '<div class="servicio-txt"><h3>' + esc(c.titulo) + '</h3>' + (c.descripcion ? '<p>' + esc(c.descripcion) + '</p>' : '')
+      + (Number(c.precioDesde) > 0 ? '<p class="promo-mini-precio">Desde <b>' + din(c.precioDesde) + '</b> ' + esc(c.unidadPrecio || '') + '</p>' : '')
+      + '<span class="enlace">Ver promoción <svg><use href="#i-flecha"/></svg></span></div></a>').join('');
+    $('promociones').hidden = false;
+  }
   async function cargar() {
+    try {
+      if (NUBE) N.leerCampanasPublicas().then(pintarPromos).catch(() => {});
+      else pintarPromos(Object.values(JSON.parse(localStorage.getItem('civizo.campanas.v1') || '{}')));
+    } catch (e) { /* sin promociones */ }
     try {
       if (NUBE) { const r = await N.leerSitio(); aplicar(r.contenido, r.fotos); }
       else { const l = JSON.parse(localStorage.getItem(CLAVE_LOCAL) || 'null'); if (l) aplicar(l.contenido, l.fotos); }

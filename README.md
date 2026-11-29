@@ -54,6 +54,25 @@ marca CIVIZO (Montserrat / Poppins, carbón y naranja).
 | **Usuarios** | Solo con Firebase: cuentas, roles (Dueño, Administrador, Editor, Consulta) y solicitudes de acceso. |
 | **Ajustes** | Datos de la empresa para los documentos, IVA / margen / food cost / indirectos por omisión, modo claro u oscuro, respaldo y restauración JSON. |
 
+## Marketing: campañas y rentas
+
+Todo vive en la misma web app: las campañas se crean y se miden en `app.html` y su
+página pública se publica en el mismo sitio (`promo.html?c=liga`).
+
+- **Rentas**: catálogo de mobiliario, equipo y espacios (salón) con precio, cantidad,
+  depósito y capacidad. Se agregan a cualquier evento (o se cotiza una renta sola), se
+  cobran a su precio sin margen y la plataforma avisa si no alcanza lo disponible ese día.
+  La cotización al cliente incluye las rentas y el depósito en garantía.
+- **Campañas**: objetivo (vender eventos, un servicio, renta de mobiliario o del salón),
+  oferta, precio desde, vigencia, canales e inversión en anuncios.
+  - **Página propia** con formulario y WhatsApp; aparece también en "Promociones" del sitio.
+  - **Textos** para Instagram, Facebook, WhatsApp e historias, editables y para copiar.
+  - **Imágenes** con la marca en formato publicación (1:1) e historia (9:16), para descargar.
+  - **Ligas por canal** (`&m=instagram`, `&m=facebook`, `&m=whatsapp`): cada solicitud
+    llega con su campaña y su canal.
+  - **Resultados**: solicitudes, eventos cerrados, ventas, costo por solicitud y retorno.
+  - Un evento creado desde una solicitud de campaña trae el servicio y las rentas de la oferta.
+
 ## Inventario
 
 - Cada **entrada, salida, merma o ajuste por conteo** es un movimiento propio (colección
@@ -147,6 +166,7 @@ ejemplo; se borran con un botón y lo tuyo se queda.
 
 ```
 index.html          Sitio web público
+promo.html          Página pública de cada campaña
 app.html            Plataforma de administración
 css/sitio.css       Estilos del sitio público
 js/sitio.js         Contenido publicado y formulario del sitio
