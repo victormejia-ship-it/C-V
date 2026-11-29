@@ -185,4 +185,14 @@ prueba('inventario: existencia por movimientos y compras que restan existencia',
   assert.strictEqual(r[2].cubierto, true); assert.strictEqual(r[2].empaquesCompra, 0);
 });
 
+prueba('rentas: se cobran sin margen y se aparta su disponibilidad', () => {
+  const ev = { personas: 0, lineas: [], personal: [], gastos: [], margen: 40, descuento: 10, iva: 16, rentas: [{ itemId: 'mesa', cantidad: 10, precio: 120 }, { itemId: 'salon', cantidad: 1, precio: 8000 }] };
+  const q = C.cotizarEvento(ev, ix);
+  cerca(q.rentas, 9200); cerca(q.subtotal, 9200); cerca(q.total, 9200 * 1.16); cerca(q.utilidad, 9200);
+  const evs = [{ id: '1', fecha: '2026-12-12', estatus: 'aprobada', rentas: [{ itemId: 'mesa', cantidad: 10 }] }, { id: '2', fecha: '2026-12-12', estatus: 'enviada', rentas: [{ itemId: 'mesa', cantidad: 5 }, { itemId: 'salon', cantidad: 1 }] }, { id: '3', fecha: '2026-12-12', estatus: 'cancelada', rentas: [{ itemId: 'mesa', cantidad: 50 }] }, { id: '4', fecha: '2026-12-13', estatus: 'aprobada', rentas: [{ itemId: 'mesa', cantidad: 7 }] }];
+  const o = C.ocupacionRentas(evs, '2026-12-12');
+  assert.strictEqual(o.get('mesa'), 15); assert.strictEqual(o.get('salon'), 1);
+  assert.strictEqual(C.ocupacionRentas(evs, '2026-12-12', '2').get('mesa'), 10);
+});
+
 console.log('\n' + ok + ' pruebas correctas');

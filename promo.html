@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promoción · CIVIZO</title>
+<meta name="description" content="Promoción de CIVIZO Servicios Alimentarios.">
+<meta name="theme-color" content="#1F1F1F">
+<meta property="og:title" content="Promoción · CIVIZO">
+<meta property="og:image" content="assets/sitio/marca.jpg">
+<link rel="icon" type="image/png" href="assets/marca/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/sitio.css?v=9">
+</head>
+<body class="promo">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="isotipo" viewBox="215 85 370 135"><g fill="none" stroke-linecap="round"><g><circle cx="260" cy="100" r="12" fill="currentColor"/><path d="M238 159 Q240 127 260 127 Q280 127 282 159" stroke="currentColor" stroke-width="10"/><circle cx="330" cy="100" r="12" fill="currentColor"/><path d="M308 159 Q310 127 330 127 Q350 127 352 159" stroke="currentColor" stroke-width="10"/><circle cx="470" cy="100" r="12" fill="currentColor"/><path d="M448 159 Q450 127 470 127 Q490 127 492 159" stroke="currentColor" stroke-width="10"/><circle cx="540" cy="100" r="12" fill="currentColor"/><path d="M518 159 Q520 127 540 127 Q560 127 562 159" stroke="currentColor" stroke-width="10"/></g><g><circle cx="400" cy="100" r="12" fill="#F26522"/><path d="M378 159 Q380 127 400 127 Q420 127 422 159" stroke="#F26522" stroke-width="10"/><path d="M225 178 Q400 212 575 178" stroke="#F26522" stroke-width="8"/></g></g></symbol><symbol id="i-whats" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 19l-4 1z"/><path d="M9 8.5c.2 2.8 3 5.6 6 6l1.2-1.4-1.9-1-1 .8c-1-.5-2.2-1.6-2.6-2.6l.8-1-1-1.9L9 8.5z"/></symbol><symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</defs></svg>
+<header class="cab solida">
+  <div class="envoltura cab-in">
+    <a class="logo" href="index.html" aria-label="CIVIZO, ir al sitio"><svg class="iso"><use href="#isotipo"/></svg><span><b>CIVIZO</b><small>Servicios alimentarios</small></span></a>
+    <a class="boton chico" href="#cotizar">Cotizar</a>
+  </div>
+</header>
+<main>
+  <section class="promo-portada" id="promoPortada">
+    <div class="envoltura promo-in">
+      <div class="promo-txt">
+        <span class="ceja"><i></i><span id="pCeja">Promoción</span></span>
+        <h1 id="pTitulo">Cargando promoción…</h1>
+        <p class="lead" id="pDesc"></p>
+        <div class="promo-precio" id="pPrecio" hidden></div>
+        <p class="promo-vigencia" id="pVigencia" hidden></p>
+        <div class="ctas"><a class="boton" href="#cotizar">Quiero cotizar <svg><use href="#i-flecha"/></svg></a><a class="boton fantasma" id="pWhats" href="#" target="_blank" rel="noopener" hidden>WhatsApp</a></div>
+      </div>
+      <figure class="media grande" id="pMedia"><div class="arte arte-portada" aria-hidden="true"><svg class="iso-gigante"><use href="#isotipo"/></svg><span class="arte-marca">CIVIZO</span><span class="arte-lema">Servicios alimentarios</span></div></figure>
+    </div>
+  </section>
+  <section class="seccion suave" id="pIncluyeSec" hidden>
+    <div class="envoltura"><div class="titular"><span class="ceja"><i></i>Incluye</span><h2>Lo que te ofrecemos</h2></div><ul class="incluye" id="pIncluye"></ul></div>
+  </section>
+  <section class="seccion" id="cotizar">
+    <div class="envoltura contacto">
+      <div class="contacto-info"><span class="ceja"><i></i>Cotiza</span><h2>Aparta tu fecha</h2><p class="lead">Déjanos tus datos y te respondemos con una propuesta y precio.</p></div>
+      <form class="formulario" id="formSolicitud" novalidate>
+        <div class="dos"><label><span>Nombre *</span><input name="nombre" type="text" autocomplete="name" required maxlength="120"></label><label><span>Teléfono *</span><input name="telefono" type="tel" autocomplete="tel" required maxlength="40"></label></div>
+        <div class="dos"><label><span>Fecha del evento</span><input name="fecha" type="date"></label><label><span>Personas</span><input name="personas" type="number" min="1" max="100000" inputmode="numeric"></label></div>
+        <label><span>Correo</span><input name="correo" type="email" autocomplete="email" maxlength="160"></label>
+        <label><span>Cuéntanos más</span><textarea name="mensaje" rows="3" maxlength="2000"></textarea></label>
+        <label class="trampa" aria-hidden="true"><span>Sitio web</span><input name="sitio_web" type="text" tabindex="-1" autocomplete="off"></label>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="boton ancho" type="submit" id="btnEnviar">Enviar solicitud <svg><use href="#i-flecha"/></svg></button>
+        <p class="legal">Usaremos tus datos solo para responder tu solicitud.</p>
+      </form>
+      <div class="gracias" id="gracias" hidden><svg><use href="#i-check"/></svg><h3>¡Gracias! Recibimos tu solicitud.</h3><p>Te contactaremos muy pronto.</p><a class="boton fantasma" href="index.html">Conoce CIVIZO</a></div>
+    </div>
+  </section>
+</main>
+<footer class="pie"><div class="envoltura pie-in"><div class="logo claro"><svg class="iso"><use href="#isotipo"/></svg><span><b>CIVIZO</b><small>Servicios alimentarios</small></span></div><p>Alimentamos lo que nos une.</p><nav aria-label="Pie de página"><a href="index.html">Sitio</a><a href="index.html#servicios">Servicios</a><a href="index.html#contacto">Contacto</a></nav><small>© <span id="anio">2026</span> CIVIZO</small></div></footer>
+<a class="whats-flotante" id="whatsFlotante" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" hidden><svg><use href="#i-whats"/></svg></a>
+<script src="js/config.js?v=9"></script>
+<script src="js/nube.js?v=9"></script>
+<script src="js/costeo.js?v=9"></script>
+<script src="js/datos.js?v=9"></script>
+<script src="js/promo.js?v=1"></script>
+</body>
+</html>

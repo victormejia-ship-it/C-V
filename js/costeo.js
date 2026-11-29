@@ -357,13 +357,15 @@
     const costoTotal = directo + indirectos;
     const precioBruto = precioConMargen(costoTotal, ev && ev.margen);
     const descuento = precioBruto * Math.min(Math.max(num(ev && ev.descuento), 0), 100) / 100;
-    const subtotal = precioBruto - descuento;
+    // Rentas (mobiliario, equipo, salón): se cobran a su precio, sin margen ni descuento.
+    const rentas = (ev && ev.rentas || []).reduce((s, r) => s + num(r.cantidad) * num(r.precio), 0);
+    const subtotal = precioBruto - descuento + rentas;
     const iva = subtotal * num(ev && ev.iva) / 100;
     const total = subtotal + iva;
     const utilidad = subtotal - costoTotal;
     return {
       personas: pax, lineas, alimentos, personal, gastos, directo, indirectos, costoTotal,
-      precioBruto, descuento, subtotal, iva, total, utilidad,
+      precioBruto, descuento, rentas, subtotal, iva, total, utilidad,
       margenReal: subtotal > 0 ? utilidad / subtotal * 100 : 0,
       foodCost: subtotal > 0 ? alimentos / subtotal * 100 : 0,
       costoPorPersona: pax > 0 ? costoTotal / pax : 0,
@@ -403,6 +405,23 @@
   }
 
 
+
+
+  /* ------------------------------------------------------------ Rentas */
+
+  /**
+   * Cantidad apartada de cada artículo de renta en una fecha, sumando los
+   * eventos de ese día que no estén cancelados (opcionalmente sin uno).
+   */
+  function ocupacionRentas(eventos, fecha, excluirId) {
+    const m = new Map();
+    if (!fecha) return m;
+    (eventos || []).forEach(e => {
+      if (!e || e.id === excluirId || e.fecha !== fecha || e.estatus === 'cancelada') return;
+      (e.rentas || []).forEach(r => { if (r.itemId) m.set(r.itemId, (m.get(r.itemId) || 0) + num(r.cantidad)); });
+    });
+    return m;
+  }
 
   /* ------------------------------------------------------------ Inventario */
 
@@ -508,7 +527,7 @@
     crearIndice, porcionesReceta, rendimientoBase, fraccionSubreceta, unidadesSubreceta,
     costoLinea, costoReceta, precioConMargen, precioPorFoodCost, escalarReceta,
     nuevoAcumulado, explotarReceta, explotarPorciones, explotarServicio, explotarEvento, listaCompras,
-    costoServicio, cotizarEvento, creaCiclo, estadoCobranza, numeroALetras, existencias, cantidadConSigno, comprasMenosExistencia
+    costoServicio, cotizarEvento, creaCiclo, estadoCobranza, numeroALetras, existencias, cantidadConSigno, comprasMenosExistencia, ocupacionRentas
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else raiz.Costeo = API;
